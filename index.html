@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<!--
+  ng-app="taskApp" bootstraps AngularJS on the <html> element,
+  making the entire page part of the Angular application.
+-->
+<html ng-app="taskApp" lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TaskFlow</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!--
+    ng-controller attaches TaskController and creates a new $scope.
+    Everything inside this div has access to $scope variables and methods.
+  -->
+  <div ng-controller="TaskController">
+
+    <h1>TaskFlow</h1>
+
+    <!-- ===== Error Banner ===== -->
+    <!--
+      ng-show conditionally displays the element (via display:none)
+      based on a truthy $scope value. Unlike ng-if, the element stays
+      in the DOM — a legacy pattern that can cause hidden-element
+      performance issues at scale.
+    -->
+    <div class="msg-error" ng-show="error">{{ error }}</div>
+
+    <!-- Loading indicator -->
+    <p class="msg-loading" ng-show="loading">Loading tasks...</p>
+
+    <!-- ===== Add Task Form ===== -->
+    <div class="add-task-form">
+      <!--
+        ng-model creates two-way data binding between this input
+        and $scope.newTask. Typing here instantly updates $scope.newTask.
+
+        ng-keypress="$event.keyCode == 13 && addTask()" lets the user
+        press Enter to submit — a common but slightly fragile pattern
+        (keyCode is deprecated; legacy code uses it widely).
+      -->
+      <input
+        type="text"
+        ng-model="newTask"
+        ng-keypress="$event.keyCode == 13 && addTask()"
+        placeholder="Enter a new task..."
+      />
+      <!--
+        ng-click calls $scope.addTask() when the button is clicked.
+        No form/ngSubmit wrapper — another common legacy shortcut.
+      -->
+      <button class="btn-add" ng-click="addTask()">Add Task</button>
+    </div>
+
+    <!-- Task counter (uses inline expression + function call) -->
+    <p class="task-count">
+      {{ remainingCount() }} of {{ tasks.length }} tasks remaining
+    </p>
+
+    <!-- ===== Task List ===== -->
+    <!--
+      ng-repeat iterates over $scope.tasks, creating a new child $scope
+      for each item with a local "task" variable.
+
+      track by task.id tells AngularJS to re-use DOM nodes when the
+      array is re-fetched, reducing flicker. Without it, every
+      loadTasks() call destroys and recreates all DOM nodes.
+    -->
+    <ul class="task-list">
+      <li
+        class="task-item"
+        ng-repeat="task in tasks track by task.id"
+        ng-class="{ editing: task.editing }"
+      >
+
+        <!-- ===== View Mode (shown when task.editing is falsy) ===== -->
+        <span ng-hide="task.editing">
+
+          <!--
+            ng-model on a checkbox binds to task.completed (boolean).
+            Clicking immediately mutates the object — which is the
+            root cause of BUG 3 in toggleTask().
+          -->
+          <input
+            type="checkbox"
+            ng-model="task.completed"
+            ng-click="toggleTask(task)"
+          />
+        </span>
+
+        <!--
+          ng-class dynamically adds the "completed" CSS class when
+          task.completed is true, applying the strikethrough style.
+        -->
+        <span
+          class="task-title"
+          ng-class="{ completed: task.completed }"
+          ng-hide="task.editing"
+        >
+          {{ task.title }}
+        </span>
+
+        <!-- ===== Edit Mode (shown when task.editing is true) ===== -->
+        <!--
+          ng-show/ng-hide are used (instead of ng-if) so the input
+          element is always in the DOM — a memory-inefficient legacy
+          pattern for large lists.
+        -->
+        <input
+          class="edit-input"
+          type="text"
+          ng-model="task.title"
+          ng-show="task.editing"
+          ng-keypress="$event.keyCode == 13 && saveTask(task)"
+        />
+
+        <!-- ===== Action Buttons ===== -->
+        <div class="task-actions">
+
+          <!-- Edit button: only visible in view mode -->
+          <button
+            class="btn-edit"
+            ng-click="startEdit(task)"
+            ng-hide="task.editing"
+          >Edit</button>
+
+          <!-- Save / Cancel: only visible in edit mode -->
+          <button
+            class="btn-save"
+            ng-click="saveTask(task)"
+            ng-show="task.editing"
+          >Save</button>
+
+          <button
+            class="btn-cancel"
+            ng-click="cancelEdit(task)"
+            ng-show="task.editing"
+          >Cancel</button>
+
+          <!-- Delete is always visible -->
+          <button
+            class="btn-delete"
+            ng-click="deleteTask(task.id)"
+          >Delete</button>
+
+        </div>
+      </li>
+    </ul>
+
+  </div><!-- /TaskController -->
+
+  <!--
+    AngularJS 1.8.3 loaded from Google's CDN.
+    Must be loaded BEFORE app.js so the angular global is available.
+  -->
+  <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.3/angular.min.js"></script>
+  <script src="app.js"></script>
+
+</body>
+</html>
