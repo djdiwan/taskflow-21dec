@@ -1,1 +1,4 @@
 node_modules/
+tests/.db.test.json
+test-results/
+playwright-report/
