@@ -23,6 +23,17 @@ A simple task management app built with AngularJS 1.x and a `json-server` REST b
 
 3. Open `index.html` in your browser (or serve it with any static file server).
 
+## Tests
+
+Playwright regression tests for the known `toggleTask` bug (BUG 3) live in `tests/`:
+
+```bash
+npx playwright install chromium   # first run only
+npm test
+```
+
+The test run starts its own json-server on port 3000 (stop any running one first) against a copy of `tests/fixtures/db.json`, so `db.json` is not modified. The tests check the correct behavior and are marked `test.fail()` while the bug is present. Once BUG 3 is fixed they report "Expected to fail, but passed"; remove the markers at that point.
+
 ## Features
 
 - Add, edit, and delete tasks
