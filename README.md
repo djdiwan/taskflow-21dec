@@ -25,14 +25,14 @@ A simple task management app built with AngularJS 1.x and a `json-server` REST b
 
 ## Tests
 
-Playwright regression tests for the known `toggleTask` bug (BUG 3) live in `tests/`:
-
 ```bash
-npx playwright install chromium   # first run only
-npm test
+npm run test:unit   # Jest + angular-mocks unit tests (test/app.spec.js) covering BUG 1, BUG 2, and BUG 3
+npm run test:e2e    # Playwright E2E regression tests (tests/) for BUG 3
+npm test            # Run both unit and E2E suites
 ```
 
-The test run starts its own json-server on port 3000 (stop any running one first) against a copy of `tests/fixtures/db.json`, so `db.json` is not modified. The tests check the correct behavior and are marked `test.fail()` while the bug is present. Once BUG 3 is fixed they report "Expected to fail, but passed"; remove the markers at that point.
+- **Unit tests (`test/app.spec.js`):** Instantiate `TaskController` with `$httpBackend` (no server required). Current buggy behavior is verified with passing tests; desired fixed behavior is documented with `it.failing` tests referencing BUG 1/2/3.
+- **E2E tests (`tests/`):** Run `npx playwright install chromium` on first run. Starts its own json-server on port 3000 (stop any running one first) against a copy of `tests/fixtures/db.json`, so `db.json` is not modified. Tests assert the desired behavior and are marked `test.fail()` while BUG 3 is present. Once a bug is fixed, Jest/Playwright will report its expected-to-fail test as passing — remove the `it.failing` / `test.fail()` marker at that point.
 
 ## Features
 
